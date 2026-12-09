@@ -12,7 +12,7 @@ const Manage = () => {
     useEffect(() => {
         if (!isLoggedIn) {
             // Redirect to login page or homepage if not logged in
-            router.push('/login'); // Adjust the URL as needed
+            router.push('/'); // Adjust the URL as needed
         }
     }, [isLoggedIn, router]);
 
