@@ -11,17 +11,21 @@ import {
   Button,
   FormControl,
   FormLabel,
+  Text,
   Input
 } from '@chakra-ui/react';
 
-const SignupModal = ({ isOpen, onClose, onLogin,  }) => {
+const SignupModal = ({ isOpen, onClose, onLogin, error }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [cpassword, setCPassword] = useState('');
   const [email, setEmail] = useState('');
+  const [mismatch, setMismatch] = useState(false);
   const handleSubmit = async (event) => {
       event.preventDefault();
       // Call the login function passed from the parent component
+      if (password !== cpassword) { setMismatch(true); return; }
+      setMismatch(false);
       onLogin(username, password, email);
     };
  
@@ -72,6 +76,7 @@ const SignupModal = ({ isOpen, onClose, onLogin,  }) => {
           </FormControl>
         </ModalBody>
 
+        {(error || mismatch) && <Text role="alert" color="red.400" px={6}>{mismatch ? 'Passwords do not match.' : error}</Text>}
         <ModalFooter>
           <Button colorScheme="blue" mr={3} onClick={handleSubmit}>
             Signup
