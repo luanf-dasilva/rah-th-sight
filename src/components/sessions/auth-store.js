@@ -1,18 +1,31 @@
 import { create } from 'zustand';
+// import { persist } from 'zustand/middleware';
+
+// Function to safely get localStorage if it's available
+const getStorage = () => {
+  if (typeof window !== 'undefined') {
+    // We're in the browser
+    return localStorage;
+  }
+  // If we're on the server, return a dummy storage (no-op)
+  return {
+    getItem: () => null,
+    setItem: () => null,
+    removeItem: () => null,
+  };
+};
 
 const useAuthStore = create(set => ({
-  username: null,
-  isLoggedIn: false,
-  login: username => set({ username, isLoggedIn: true }),
-  logout: () => set({ username: null, isLoggedIn: false }),
-  refresh: async () => {
-    try {
-      const response = await fetch('/api/session/me');
-      if (response.ok) {
-        const { username } = await response.json();
-        set({ username, isLoggedIn: true });
-      } else set({ username: null, isLoggedIn: false });
-    } catch { set({ username: null, isLoggedIn: false }); }
-  },
-}));
+    token: getStorage().getItem('token') || null,
+    isLoggedIn: !!getStorage().getItem('token'),
+    login: (token) => {
+      getStorage().setItem('token', token);
+      set({ token: token, isLoggedIn: true });
+    },
+    logout: () => {
+      getStorage().removeItem('token');
+      set({ token: null, isLoggedIn: false });
+    },
+  }));
+
 export default useAuthStore;

@@ -8,17 +8,17 @@ import { useState  } from 'react'
 
 export default function Home() {
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
-  const [signupError, setSignupError] = useState('');
   const { isLoggedIn, login } = useAuthStore();
   const handleSignup = async (username, password, email) => {
     try {
-      const response = await axios.post('/api/session/register', { username, password, email });
-      setSignupError('');
-      login(response.data.username);
+      const response = await axios.post(process.env.NEXT_PUBLIC_REG_AUTH_API_URL, { username, password, email });
+      const jwtToken = response.data.token;
+      localStorage.setItem('token', jwtToken);
+      login(); // Update state using Zustand store's login action
       setIsSignupModalOpen(false)
       // Close the modal, etc.
     } catch (error) {
-      setSignupError('Unable to sign up. Use a unique username and a password of at least 12 characters.');
+      console.error('Signup failed:', error);
       // Handle login failure
     }
   };
@@ -48,8 +48,7 @@ export default function Home() {
            <SignupModal
                         isOpen={isSignupModalOpen}
                         onClose={() => setIsSignupModalOpen(false)}
-                        onLogin={handleSignup}
-                        error={signupError}>
+                        onLogin={handleSignup}>
            </SignupModal>
            <a href="https://github.com/luanf-dasilva/rah-th-sight/issues" className={styles.card}>
             <h3>Future plans &rarr;</h3>

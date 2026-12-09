@@ -7,16 +7,18 @@
     "@chakra-ui/react": "^2.4.6",
     "@emotion/react": "^11.10.5",
     "@emotion/styled": "^11.10.5",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "@tweenjs/tween.js": "^21.0.0",
-    "axios": "^1.22.0",
-    "framer-motion": "^12.43.0",
-    "next": "^16.5.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "axios": "^1.4.0",
+    "framer-motion": "^8.4.0",
+    "next": "^13.4.12",
+    "r3f-perf": "^7.0.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
     "react-icons": "^4.7.1",
     "three": "^0.179.1",
+    "three-mesh-bvh": "^0.7.8",
     "zustand": "^4.4.6"
   },
   "scripts": {
@@ -24,12 +26,12 @@
     "build": "next build",
     "dev": "next dev -H 0.0.0.0",
     "prettier": "prettier -write .",
-    "lint": "eslint ."
+    "lint": "next lint"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.16",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.1",
+    "eslint": "^8.44.0",
+    "eslint-config-next": "^13.4.9",
     "postcss": "^8.4.31",
     "prettier": "^3.0.0"
   }

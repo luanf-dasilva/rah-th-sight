@@ -1,7 +1,6 @@
-import { useState, useEffect, forwardRef } from 'react'
+import { useState, forwardRef } from 'react'
 import { HamburgerIcon } from "@chakra-ui/icons"
 import {
-    Button,
     Container,
     Box,
     Link,
@@ -46,23 +45,44 @@ const MenuLink = forwardRef((props, ref) => (
 const Navbar = props => {
 
     const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-    const [loginError, setLoginError] = useState('');
-    const { isLoggedIn, login, logout, refresh } = useAuthStore();
-    useEffect(() => { refresh(); }, [refresh]);
+    const { isLoggedIn, login, logout } = useAuthStore();
 
+    function getCookie() {
+        const value = `; ${document.cookie}`;
+        console.log(value)
+        const parts = value.split(`; XSRF-TOKEN=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+      }
     const handleLogin = async (username, password) => {
       try {
-        const response = await axios.post('/api/session/login', { username, password });
-        setLoginError('');
-        login(response.data.username);
-        setIsLoginModalOpen(false);
+        const csrfRes = await axios.get(process.env.NEXT_PUBLIC_CSRF_AUTH_API_URL);
+        const csrfTok = getCookie(csrfRes);
+        input(csrfTok)
+        const response = await axios.post(process.env.NEXT_PUBLIC_LOG_AUTH_API_URL, 
+                                            { username, password }, 
+                                            { headers: {'X-XSRF-TOKEN': csrfTok,
+                                                        'Content-Type': 'application/json'}
+                                            } 
+        );
+        // const response = await axios.post(process.env.NEXT_PUBLIC_LOG_AUTH_API_URL, { username, password }  );
+        
+        const jwtToken = response.data.token;
+        // Save the token in localStorage or in state
+        localStorage.setItem('token', jwtToken);
+        login(); // Update state using Zustand store's login action
+        setIsLoginModalOpen(false)
+        // Close the modal, etc.
       } catch (error) {
-        setLoginError('Unable to sign in. Check your credentials and try again.');
+        console.error('Login failed:', error);
+        // Handle login failure
       }
     };
-    const handleLogout = async () => {
-      try { await axios.post('/api/session/logout'); logout(); }
-      catch { console.error('Logout failed'); }
+
+    const handleLogout = () => {
+      localStorage.removeItem('token');
+      console.log(localStorage.getItem("token"))
+      logout(); // Update state using Zustand store's logout action
+      // Handle logout
     };
 
     const { path } = props.path
@@ -110,13 +130,13 @@ const Navbar = props => {
                             About
                         </LinkItem>
                         {!isLoggedIn ? (
-                            <Button variant="ghost" onClick={() => setIsLoginModalOpen(true)}>
+                            <LinkItem colorScheme="blue" onClick={() => setIsLoginModalOpen(true)}>
                                 Login
-                            </Button>
+                            </LinkItem>
                             ) : (
-                            <Button variant="ghost" onClick={handleLogout}>
+                            <LinkItem colorScheme="red" onClick={handleLogout}>
                                 Logout
-                            </Button>
+                            </LinkItem>
                         )}
 
                     </Flex>
@@ -134,11 +154,11 @@ const Navbar = props => {
                                 <MenuItem as={MenuLink} href="/details">Details</MenuItem>
                                 <MenuItem as={MenuLink} href="/about">About</MenuItem>
                                 {!isLoggedIn ? (
-                                    <MenuItem onClick={() => setIsLoginModalOpen(true)}>
+                                    <MenuItem href="" as={MenuLink} onClick={() => setIsLoginModalOpen(true)}>
                                         Login
                                     </MenuItem>
                                     ) : (
-                                    <MenuItem onClick={handleLogout}>
+                                    <MenuItem href="" as={MenuLink} onClick={handleLogout}>
                                         Logout
                                     </MenuItem>
                                 )}
@@ -153,7 +173,6 @@ const Navbar = props => {
                         isOpen={isLoginModalOpen}
                         onClose={() => setIsLoginModalOpen(false)}
                         onLogin={handleLogin}
-                        error={loginError}
                     />
                 </Box>
             </Container>

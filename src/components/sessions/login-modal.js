@@ -10,11 +10,10 @@ import {
   Button,
   FormControl,
   FormLabel,
-  Text,
   Input
 } from '@chakra-ui/react';
 
-const LoginModal = ({ isOpen, onClose, onLogin, error }) => {
+const LoginModal = ({ isOpen, onClose, onLogin }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -51,7 +50,6 @@ const LoginModal = ({ isOpen, onClose, onLogin, error }) => {
           </FormControl>
         </ModalBody>
 
-        {error && <Text role="alert" color="red.400" px={6}>{error}</Text>}
         <ModalFooter>
           <Button colorScheme="blue" mr={3} onClick={handleSubmit}>
             Login

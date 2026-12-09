@@ -1,3 +1,4 @@
+import { Perf, } from 'r3f-perf'
 import { Planet } from '../threes/rah_planet.js'
 import { Satellite } from '../threes/rah_satellite.js'
 import { Sun } from '../threes/rah_th_sun.js'
@@ -32,11 +33,13 @@ export const RahScene = (props) => {
   }), []);
 
   const position_offset = (props.start_position + 1 > elipse.length) ? elipse.length : 0;
+  THREE.Cache.enabled = true;
   return (
     <>
       <DynamicCanvas >
           <RenderSettings />
           <TweenLoop />
+          <Perf position="top-left" />
           <hemisphereLight intensity={0.2} groundColor={0x222222} />
           <OrbitControlsProvider camera_position={camera_position} >
           <group>

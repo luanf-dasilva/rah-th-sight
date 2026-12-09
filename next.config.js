@@ -1,4 +1,10 @@
+// module.exports =  {
+//     reactStrictMode: true
+// }
 module.exports = {
   reactStrictMode: true,
-  output: 'standalone',
-};
+  swcMinify: true,
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+}
